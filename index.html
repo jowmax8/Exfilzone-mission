@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>ExfilZone Tracker (Offline)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="dot" aria-hidden="true"></div>
+      <div>
+        <h1>EXFILZONE TRACKER</h1>
+        <small>PWA • Offline • Progresso no aparelho</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnExport">Exportar progresso</button>
+      <button class="btn" id="btnImport">Importar progresso</button>
+      <button class="btn danger" id="btnReset">Resetar progresso</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="navrow">
+        <span class="pill">Tasks</span>
+        <span class="pill" id="pillOffline">Offline</span>
+      </div>
+
+      <div class="sectionTitle">Comerciantes</div>
+      <div class="mlist" id="merchantList"></div>
+
+      <div class="sectionTitle">Dica</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.65);line-height:1.35">
+        Toque numa missão para abrir detalhes, dicas e guia.<br>
+        Marque como completa e o progresso fica salvo no celular.
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="headerRow">
+        <div class="hblock">
+          <h2>Tasks</h2>
+          <p>Lista offline (PWA). Filtre por comerciante, mapa e operador (PMC/SCAV). Títulos PT-BR + (EN) e guias em PT-BR.</p>
+          <div class="counters" id="counters"></div>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label>Buscar</label>
+            <input class="input" id="q" placeholder="Ex.: intel, subúrbios, chefe...">
+          </div>
+          <div class="field">
+            <label>Mostrar</label>
+            <select id="status">
+              <option value="all">Todas</option>
+              <option value="open">Pendentes</option>
+              <option value="done">Completas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mapa</label>
+            <select id="map">
+              <option value="all">Todos</option>
+              <option value="suburbs">Subúrbios</option>
+              <option value="resort">Resort</option>
+              <option value="dam">Represa</option>
+              <option value="tunnel">Túnel</option>
+              <option value="metro">Metrô</option>
+              <option value="multi">Vários</option>
+              <option value="dam_resort">Represa/Resort</option>
+              <option value="any">Qualquer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Operador</label>
+            <select id="role">
+              <option value="all">Todos</option>
+              <option value="pmc">PMC</option>
+              <option value="scav">SCAV</option>
+              <option value="pmc_scav">PMC ou SCAV</option>
+              <option value="qualquer">Qualquer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ordenar</label>
+            <select id="sort">
+              <option value="trader_order">Comerciante → Ordem</option>
+              <option value="order">Ordem</option>
+              <option value="title">Título</option>
+              <option value="map">Mapa</option>
+            </select>
+          </div>
+          <button class="btn" id="btnReload">Recarregar</button>
+        </div>
+      </div>
+
+      <div id="errors"></div>
+      <div class="list" id="list"></div>
+
+      <div style="margin-top:18px; font-size:12px; color:rgba(255,255,255,.55)">
+        Dica de instalação: para instalar como app, abra em um endereço <b>https</b> (GitHub Pages/Netlify) ou <b>localhost</b>.
+        Se você abrir como arquivo (<span style="font-family:var(--mono)">file://</span>), ele funciona, mas o “instalar” pode não aparecer.
+      </div>
+    </main>
+  </div>
+
+  <input type="file" id="fileImport" accept="application/json" hidden>
+  <script src="app.js">
+let _deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _deferredPrompt = e;
+  const b = document.getElementById('installBtn');
+  if(b) b.style.display = 'inline-flex';
+});
+async function promptInstall(){
+  if(!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  await _deferredPrompt.userChoice;
+  _deferredPrompt = null;
+  const b = document.getElementById('installBtn');
+  if(b) b.style.display = 'none';
+}
+const _ib = document.getElementById('installBtn');
+if(_ib) _ib.addEventListener('click', promptInstall);
+
+</script>
+</body>
+</html>
